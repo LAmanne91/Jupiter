@@ -26,7 +26,7 @@
       color: #fff;
     }
 
-    /* ================= ÉCRAN 1 : FAUX VERROUILLAGE IPHONE (T9) ================= */
+    /* ================= ÉCRAN 1 : FAUX VERROUILLAGE IPHONE (CODE 4 ÉTOILES) ================= */
     #lockscreen {
       position: fixed;
       inset: 0;
@@ -80,32 +80,38 @@
       text-transform: capitalize;
     }
 
-    .t9-display-wrap {
+    .pin-display-wrap {
       width: 100%;
       max-width: 300px;
       text-align: center;
       margin: 12px 0;
     }
 
-    .t9-hint {
-      font-size: 12px;
-      opacity: 0.55;
-      margin-bottom: 6px;
+    .pin-hint {
+      font-size: 13px;
+      opacity: 0.75;
+      margin-bottom: 12px;
     }
 
-    #t9-display {
-      min-height: 46px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
+    /* Affichage des 4 étoiles */
+    .stars-container {
       display: flex;
-      align-items: center;
       justify-content: center;
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      backdrop-filter: blur(10px);
+      gap: 20px;
+      height: 40px;
+      align-items: center;
+    }
+
+    .star {
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, color 0.15s ease, text-shadow 0.15s ease;
+    }
+
+    .star.filled {
+      color: #fff;
+      transform: scale(1.2);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
     }
 
     .keypad {
@@ -278,7 +284,7 @@
       display: block;
     }
 
-    /* Carte Polaroid tenue avec le prénom */
+    /* Carte Polaroid tenue avec le code / prénom */
     #polaroid {
       position: absolute;
       bottom: 18%;
@@ -306,17 +312,18 @@
 
     #revealed-name {
       font-family: 'Caveat', cursive;
-      font-size: 36px;
+      font-size: 40px;
       font-weight: 700;
       color: #1a1a1a;
       word-break: break-word;
       line-height: 1.05;
+      letter-spacing: 3px;
     }
   </style>
 </head>
 <body>
 
-  <!-- ÉTAPE 1 : FAUX VERROUILLAGE IPHONE (T9) -->
+  <!-- ÉTAPE 1 : FAUX VERROUILLAGE IPHONE (CODE 4 ÉTOILES) -->
   <div id="lockscreen">
     <div style="width:100%; text-align:center;">
       <div class="status-bar">
@@ -330,23 +337,28 @@
       </div>
     </div>
 
-    <div class="t9-display-wrap">
-      <div class="t9-hint">Saisie T9 — appuyez plusieurs fois pour changer de lettre</div>
-      <div id="t9-display">&nbsp;</div>
+    <div class="pin-display-wrap">
+      <div class="pin-hint">Saisissez le code (4 numéros max)</div>
+      <div class="stars-container" id="stars-display">
+        <span class="star">☆</span>
+        <span class="star">☆</span>
+        <span class="star">☆</span>
+        <span class="star">☆</span>
+      </div>
     </div>
 
     <div class="keypad" id="keypad">
-      <div class="key" data-key="1"><span class="key-num">1</span><span class="key-sub">&nbsp;</span></div>
-      <div class="key" data-key="2"><span class="key-num">2</span><span class="key-sub">ABC</span></div>
-      <div class="key" data-key="3"><span class="key-num">3</span><span class="key-sub">DEF</span></div>
-      <div class="key" data-key="4"><span class="key-num">4</span><span class="key-sub">GHI</span></div>
-      <div class="key" data-key="5"><span class="key-num">5</span><span class="key-sub">JKL</span></div>
-      <div class="key" data-key="6"><span class="key-num">6</span><span class="key-sub">MNO</span></div>
-      <div class="key" data-key="7"><span class="key-num">7</span><span class="key-sub">PQRS</span></div>
-      <div class="key" data-key="8"><span class="key-num">8</span><span class="key-sub">TUV</span></div>
-      <div class="key" data-key="9"><span class="key-num">9</span><span class="key-sub">WXYZ</span></div>
+      <div class="key" data-num="1"><span class="key-num">1</span><span class="key-sub">&nbsp;</span></div>
+      <div class="key" data-num="2"><span class="key-num">2</span><span class="key-sub">ABC</span></div>
+      <div class="key" data-num="3"><span class="key-num">3</span><span class="key-sub">DEF</span></div>
+      <div class="key" data-num="4"><span class="key-num">4</span><span class="key-sub">GHI</span></div>
+      <div class="key" data-num="5"><span class="key-num">5</span><span class="key-sub">JKL</span></div>
+      <div class="key" data-num="6"><span class="key-num">6</span><span class="key-sub">MNO</span></div>
+      <div class="key" data-num="7"><span class="key-num">7</span><span class="key-sub">PQRS</span></div>
+      <div class="key" data-num="8"><span class="key-num">8</span><span class="key-sub">TUV</span></div>
+      <div class="key" data-num="9"><span class="key-num">9</span><span class="key-sub">WXYZ</span></div>
       <div class="key key-empty"></div>
-      <div class="key" data-key="0"><span class="key-num">0</span><span class="key-sub">ESPACE</span></div>
+      <div class="key" data-num="0"><span class="key-num">0</span><span class="key-sub">&nbsp;</span></div>
       <div class="key" id="backspace-btn"><span class="key-num">⌫</span></div>
     </div>
 
@@ -383,3 +395,231 @@
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}`;
+      document.getElementById('date-str').textContent = now.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    /* ================= LOGIQUE CODE EN ÉTOILES (4 NUMÉROS MAX) ================= */
+    const MAX_LENGTH = 4;
+    let enteredCode = '';
+    const starEls = document.querySelectorAll('#stars-display .star');
+
+    function renderStars() {
+      starEls.forEach((star, idx) => {
+        if (idx < enteredCode.length) {
+          star.textContent = '★';
+          star.classList.add('filled');
+        } else {
+          star.textContent = '☆';
+          star.classList.remove('filled');
+        }
+      });
+    }
+
+    document.querySelectorAll('.key[data-num]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (enteredCode.length < MAX_LENGTH) {
+          enteredCode += btn.dataset.num;
+          renderStars();
+        }
+      });
+    });
+
+    document.getElementById('backspace-btn').addEventListener('click', () => {
+      enteredCode = enteredCode.slice(0, -1);
+      renderStars();
+    });
+
+    /* ================= VALIDATION & DÉMARRAGE JUPITER ================= */
+    document.getElementById('ok-btn').addEventListener('click', () => {
+      const finalValue = enteredCode || '★';
+      document.getElementById('revealed-name').textContent = finalValue;
+      document.getElementById('lockscreen').classList.add('hidden');
+      document.getElementById('hud').classList.add('visible');
+      document.getElementById('zoom-controls').classList.add('visible');
+    });
+
+    /* ================= SCÈNE THREE.JS (JUPITER 3D) ================= */
+    const container = document.getElementById('space-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 1000);
+    const INITIAL_Z = 5.5;
+    camera.position.z = INITIAL_Z;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lumières
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(0xfff5e4, 1.3);
+    sunLight.position.set(6, 3, 6);
+    scene.add(sunLight);
+
+    // Étoiles de fond
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 1200;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) {
+      starPos[i] = (Math.random() - 0.5) * 80;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08 });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // Texture procédurale de Jupiter
+    function createJupiterTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const bands = [
+        '#6e5f53', '#b89b7e', '#d9c3a9', '#a67b5b', '#e6d3b8',
+        '#c7885a', '#e8d7c3', '#9d6a49', '#d2b495', '#8a5d43',
+        '#ccb299', '#a48469', '#5c4e43'
+      ];
+
+      const bandHeight = canvas.height / bands.length;
+      bands.forEach((color, idx) => {
+        const y = idx * bandHeight;
+        const grad = ctx.createLinearGradient(0, y, 0, y + bandHeight);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, bands[(idx + 1) % bands.length]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, y, canvas.width, bandHeight + 2);
+      });
+
+      for (let i = 0; i < 450; i++) {
+        ctx.fillStyle = `rgba(${200 + Math.random() * 55}, ${150 + Math.random() * 60}, ${110 + Math.random() * 40}, ${Math.random() * 0.14})`;
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.random() * canvas.width,
+          Math.random() * canvas.height,
+          20 + Math.random() * 90,
+          2 + Math.random() * 8,
+          0, 0, Math.PI * 2
+        );
+        ctx.fill();
+      }
+
+      const grsGrad = ctx.createRadialGradient(620, 320, 8, 620, 320, 62);
+      grsGrad.addColorStop(0, '#a83c24');
+      grsGrad.addColorStop(0.55, '#c95b3c');
+      grsGrad.addColorStop(1, 'rgba(201, 91, 60, 0)');
+      ctx.fillStyle = grsGrad;
+      ctx.beginPath();
+      ctx.ellipse(620, 320, 68, 38, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    const jupiterGeo = new THREE.SphereGeometry(1.75, 64, 64);
+    const jupiterMat = new THREE.MeshStandardMaterial({
+      map: createJupiterTexture(),
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const jupiter = new THREE.Mesh(jupiterGeo, jupiterMat);
+    scene.add(jupiter);
+
+    /* ================= ROTATION 360° & ZOOM INFINI (7 NIVEAUX) ================= */
+    let isDragging = false;
+    let prevX = 0, prevY = 0;
+    let zoomLevel = 0;
+    let targetZoom = 0;
+
+    const revealLayer = document.getElementById('reveal-layer');
+    const zoomCountEl = document.getElementById('zoom-count');
+
+    function updateZoomUI() {
+      const displayStep = Math.min(7, Math.floor(targetZoom));
+      zoomCountEl.textContent = displayStep;
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      jupiter.rotation.y += dx * 0.008;
+      jupiter.rotation.x += dy * 0.008;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('wheel', (e) => {
+      if (!document.getElementById('lockscreen').classList.contains('hidden')) return;
+      const delta = e.deltaY < 0 ? 0.5 : -0.5;
+      targetZoom = Math.max(0, Math.min(8.5, targetZoom + delta));
+      updateZoomUI();
+    }, { passive: true });
+
+    document.getElementById('zoom-in-btn').addEventListener('click', () => {
+      targetZoom = Math.min(8.5, Math.floor(targetZoom) + 1);
+      updateZoomUI();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      targetZoom = 0;
+      zoomLevel = 0;
+      revealLayer.style.opacity = '0';
+      revealLayer.style.pointerEvents = 'none';
+      enteredCode = '';
+      renderStars();
+      updateZoomUI();
+      document.getElementById('lockscreen').classList.remove('hidden');
+      document.getElementById('hud').classList.remove('visible');
+      document.getElementById('zoom-controls').classList.remove('visible');
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (!isDragging && zoomLevel < 6.5) {
+        jupiter.rotation.y += 0.002;
+      }
+
+      zoomLevel += (targetZoom - zoomLevel) * 0.08;
+      const camZ = INITIAL_Z * Math.pow(0.62, zoomLevel);
+      camera.position.z = Math.max(0.12, camZ);
+
+      if (zoomLevel > 6.2) {
+        const opacity = Math.min(1, (zoomLevel - 6.2) / 0.8);
+        revealLayer.style.opacity = opacity.toFixed(3);
+        revealLayer.style.pointerEvents = opacity > 0.85 ? 'auto' : 'none';
+      } else {
+        revealLayer.style.opacity = '0';
+        revealLayer.style.pointerEvents = 'none';
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
