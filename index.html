@@ -269,7 +269,7 @@
       box-shadow: 0 6px 18px rgba(46, 204, 113, 0.35);
     }
 
-    /* ================= SCÈNE CONTINUE SANS COUPURE ================= */
+    /* ================= SCÈNE IMBRIQÉE SANS COUPURE ================= */
     #canvas-wrap {
       position: fixed;
       inset: 0;
@@ -347,7 +347,7 @@
   <!-- ÉCRAN DE VERROUILLAGE -->
   <div id="lockscreen">
     <div class="status-bar">
-      <span id="status-time">01:50</span>
+      <span id="status-time">01:55</span>
       <div class="status-icons">
         <span>5G</span>
         <div class="battery"><div class="battery-level"></div></div>
@@ -359,7 +359,7 @@
         <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/>
       </svg>
       <div id="date-str">mardi 29 décembre</div>
-      <div id="clock">01:50</div>
+      <div id="clock">01:55</div>
     </div>
 
     <div class="lock-middle">
@@ -414,7 +414,7 @@
     </div>
   </div>
 
-  <!-- CANVAS CONTINU -->
+  <!-- CANVAS IMBRIQUÉ -->
   <div id="canvas-wrap">
     <canvas id="zoom-canvas"></canvas>
   </div>
@@ -477,18 +477,21 @@
       syncStars();
     });
 
-    /* ================= SCÈNES CONTINUES (1.jpeg -> 7.jpeg) ================= */
+    /* ================= SCÈNES IMBRIQUÉES (1.jpeg -> 7.jpeg) =================
+       Chaque scène définit le portail (px, py, pw, ph en fraction de l'image)
+       dans lequel s'intègre la scène suivante.
+    */
     const SCENES = [
-      { src: '1.jpeg', name: 'Chambre',       portalX: 0.50, portalY: 0.45, portalScale: 0.30 },
-      { src: '2.jpeg', name: 'École',         portalX: 0.50, portalY: 0.53, portalScale: 0.30 },
-      { src: '3.jpeg', name: 'Extérieur',     portalX: 0.50, portalY: 0.50, portalScale: 0.34 },
-      { src: '4.jpeg', name: 'Théâtre',       portalX: 0.50, portalY: 0.52, portalScale: 0.34 },
-      { src: '5.jpeg', name: 'Bureau',        portalX: 0.63, portalY: 0.34, portalScale: 0.28 },
-      { src: '6.jpeg', name: 'Bibliothèque',  portalX: 0.55, portalY: 0.72, portalScale: 0.26 },
-      { src: '7.jpeg', name: 'Coffre secret', portalX: 0.50, portalY: 0.54, portalScale: 1.00 }
+      { src: '1.jpeg', name: 'Chambre',       px: 0.50, py: 0.43, pw: 0.27, ph: 0.20 }, // tableau central[cite: 6]
+      { src: '2.jpeg', name: 'École',         px: 0.50, py: 0.57, pw: 0.25, ph: 0.19 }, // panneau central[cite: 7]
+      { src: '3.jpeg', name: 'Extérieur',     px: 0.50, py: 0.50, pw: 0.34, ph: 0.24 }, // chevalet[cite: 8]
+      { src: '4.jpeg', name: 'Théâtre',       px: 0.50, py: 0.51, pw: 0.34, ph: 0.24 }, // cadre sur scène[cite: 9]
+      { src: '5.jpeg', name: 'Bureau',        px: 0.63, py: 0.34, pw: 0.21, ph: 0.30 }, // cadre mural[cite: 10]
+      { src: '6.jpeg', name: 'Bibliothèque',  px: 0.55, py: 0.72, pw: 0.18, ph: 0.14 }, // coffre ouvert[cite: 11]
+      { src: '7.jpeg', name: 'Coffre secret', px: 0.50, py: 0.54, pw: 0.56, ph: 0.26 }  // carte dans le coffre[cite: 12]
     ];
 
-    const images = SCENES.map((scene, idx) => {
+    const images = SCENES.map((scene) => {
       const img = new Image();
       img.src = scene.src;
       img.ready = false;
@@ -519,7 +522,7 @@
     resize();
     window.addEventListener('resize', resize);
 
-    // État continu : depth ∈ [0, 6], panX/panY en pixels écran
+    // depth ∈ [0, 6] (0 = 1.jpeg, 6 = 7.jpeg)
     let targetDepth = 0;
     let currentDepth = 0;
     let targetPanX = 0;
@@ -527,7 +530,6 @@
     let currentPanX = 0;
     let currentPanY = 0;
 
-    // Validation du code -> ouverture du canvas
     document.getElementById('ok-btn').addEventListener('click', () => {
       keypadOverlay.classList.remove('open');
       lockscreen.classList.add('hidden');
@@ -535,7 +537,6 @@
       controls.classList.add('visible');
     });
 
-    // Contrôles rapides
     document.getElementById('center-btn').addEventListener('click', () => {
       targetPanX = 0;
       targetPanY = 0;
@@ -561,7 +562,7 @@
       controls.classList.remove('visible');
     });
 
-    // Glisser (pan libre sur le côté / dans tous les sens)
+    // Pan libre sur le côté
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
@@ -581,10 +582,8 @@
 
     window.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      targetPanX += dx;
-      targetPanY += dy;
+      targetPanX += e.clientX - lastX;
+      targetPanY += e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
     });
@@ -604,54 +603,96 @@
       if (!lockscreen.classList.contains('hidden')) return;
       if (e.touches.length === 2 && pinchStartDist) {
         e.preventDefault();
-        const dist = getDist(e.touches[0], e.touches[1]);
-        const delta = (dist - pinchStartDist) / 150;
+        const delta = (getDist(e.touches[0], e.touches[1]) - pinchStartDist) / 160;
         targetDepth = Math.max(0, Math.min(6, pinchStartDepth + delta));
       }
     }, { passive: false });
 
     canvas.addEventListener('touchend', () => { pinchStartDist = null; });
 
-    // Zoom continu à la molette
     window.addEventListener('wheel', (e) => {
       if (!lockscreen.classList.contains('hidden')) return;
-      const step = e.deltaY < 0 ? 0.14 : -0.14;
-      targetDepth = Math.max(0, Math.min(6, targetDepth + step));
+      targetDepth = Math.max(0, Math.min(6, targetDepth + (e.deltaY < 0 ? 0.12 : -0.12)));
     }, { passive: true });
 
-    // Dessin de la carte du coffre avec le code saisi
-    function drawChestCode(cx, cy, size, alpha) {
+    // Calcule le rectangle (x, y, w, h) de chaque scène en s'ancrant dans le portail de la précédente
+    function computeSceneRects(depth) {
+      const baseSize = Math.min(viewW, viewH) * 0.96;
+      const rects = new Array(SCENES.length);
+
+      // Scène 0 (Chambre) : échelle cumulative par rapport à depth
+      const scale0 = Math.pow(3.2, depth);
+      const size0 = baseSize * scale0;
+      rects[0] = {
+        x: viewW / 2 + currentPanX - size0 / 2,
+        y: viewH / 2 + currentPanY - size0 / 2,
+        w: size0,
+        h: size0
+      };
+
+      // Chaque scène i s'intègre dans le portail de la scène i - 1
+      for (let i = 1; i < SCENES.length; i++) {
+        const prev = rects[i - 1];
+        const pScene = SCENES[i - 1];
+        const pw = prev.w * pScene.pw;
+        const ph = prev.h * pScene.ph;
+        const px = prev.x + prev.w * pScene.px;
+        const py = prev.y + prev.h * pScene.py;
+
+        // Légère expansion quand on approche de la scène i
+        const t = Math.max(0, Math.min(1, depth - (i - 1)));
+        const expand = 1 + t * 2.75;
+        const w = pw * expand;
+        const h = ph * expand;
+
+        rects[i] = {
+          x: px - w / 2,
+          y: py - h / 2,
+          w,
+          h
+        };
+      }
+
+      return rects;
+    }
+
+    // Dessine le code saisi directement sur la carte du coffre (7.jpeg)
+    function drawCodeOnCard(rect, alpha) {
       if (alpha <= 0.01) return;
+      const scene = SCENES[SCENES.length - 1];
+      const cardX = rect.x + rect.w * scene.px;
+      const cardY = rect.y + rect.h * scene.py;
+      const cardW = rect.w * scene.pw;
+      const cardH = rect.h * scene.ph;
+
       const digits = (codeValue || '1422').slice(0, 4).split('');
-      const boxW = size * 0.13;
-      const boxH = size * 0.17;
-      const gap = size * 0.025;
-      const totalW = digits.length * boxW + (digits.length - 1) * gap;
-      const startX = cx - totalW / 2;
-      const startY = cy - boxH / 2 + size * 0.03;
+      const gap = cardW * 0.035;
+      const boxW = (cardW - gap * (digits.length + 1)) / digits.length;
+      const boxH = cardH * 0.72;
+      const startX = cardX - cardW / 2 + gap;
+      const startY = cardY - boxH / 2;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Parchemin lumineux
-      ctx.fillStyle = 'rgba(246, 236, 214, 0.94)';
-      ctx.strokeStyle = '#7b5832';
-      ctx.lineWidth = Math.max(2, size * 0.008);
+      // Fond carte parchemin
+      ctx.fillStyle = '#f6ecd6';
+      ctx.strokeStyle = '#7c5832';
+      ctx.lineWidth = Math.max(2, rect.w * 0.006);
       ctx.beginPath();
-      ctx.roundRect(startX - size * 0.05, startY - size * 0.04, totalW + size * 0.1, boxH + size * 0.08, 12);
+      ctx.roundRect(cardX - cardW / 2, cardY - cardH / 2, cardW, cardH, 10);
       ctx.fill();
       ctx.stroke();
 
-      // Cases des chiffres
-      digits.forEach((d, i) => {
-        const x = startX + i * (boxW + gap);
+      digits.forEach((d, idx) => {
+        const x = startX + idx * (boxW + gap);
         ctx.fillStyle = '#231c16';
         ctx.beginPath();
-        ctx.roundRect(x, startY, boxW, boxH, 8);
+        ctx.roundRect(x, startY, boxW, boxH, 7);
         ctx.fill();
 
         ctx.fillStyle = '#f8e5b8';
-        ctx.font = `700 ${Math.round(boxH * 0.68)}px Georgia, serif`;
+        ctx.font = `700 ${Math.max(14, Math.round(boxH * 0.66))}px Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(d, x + boxW / 2, startY + boxH / 2 + 1);
@@ -660,51 +701,40 @@
       ctx.restore();
     }
 
-    // Rendu continu sans coupure (cross-fade + échelle cumulative)
     function render() {
-      currentDepth += (targetDepth - currentDepth) * 0.075;
+      currentDepth += (targetDepth - currentDepth) * 0.065;
       currentPanX += (targetPanX - currentPanX) * 0.12;
       currentPanY += (targetPanY - currentPanY) * 0.12;
 
       ctx.fillStyle = '#090b10';
       ctx.fillRect(0, 0, viewW, viewH);
 
-      const baseSize = Math.min(viewW, viewH) * 0.96;
-      const cx = viewW / 2 + currentPanX;
-      const cy = viewH / 2 + currentPanY;
+      const rects = computeSceneRects(currentDepth);
 
-      // Dessine les couches visibles autour de currentDepth
       for (let i = 0; i < SCENES.length; i++) {
-        const diff = currentDepth - i;
-        if (diff < -1.35 || diff > 1.35) continue;
-
-        const scale = Math.pow(3.2, diff);
-        const drawSize = baseSize * scale;
-
-        // Fondu croisé continu entre deux images adjacentes
-        let alpha = 1;
-        if (diff > 0.35) {
-          alpha = Math.max(0, 1 - (diff - 0.35) / 0.85);
-        } else if (diff < -0.35) {
-          alpha = Math.max(0, 1 - (-diff - 0.35) / 0.95);
-        }
+        const r = rects[i];
+        // Ignore les scènes trop loin hors écran
+        if (r.w < 12 || r.w > Math.max(viewW, viewH) * 14) continue;
 
         const img = images[i];
+        const diff = currentDepth - i;
+        let alpha = 1;
+        if (diff > 1.15) alpha = Math.max(0, 1 - (diff - 1.15) / 0.6);
+
         ctx.save();
         ctx.globalAlpha = alpha;
-
         if (img.ready) {
-          ctx.drawImage(img, cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize);
+          ctx.drawImage(img, r.x, r.y, r.w, r.h);
         } else {
           ctx.fillStyle = '#181c26';
-          ctx.fillRect(cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize);
+          ctx.fillRect(r.x, r.y, r.w, r.h);
         }
-
         ctx.restore();
 
-        // Sur la 7e image (coffre), affiche le code saisi au centre
+        // Sur la 7e image, affiche le code sur la carte du coffre
         if (i === SCENES.length - 1) {
-          drawChestCode(cx, cy, drawSize, alpha);
+          const revealAlpha = Math.max(0, Math.min(1, (currentDepth - 5.15) / 0.75));
+          drawCodeOnCard(r, revealAlpha);
         }
       }
 
