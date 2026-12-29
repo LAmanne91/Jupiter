@@ -275,7 +275,7 @@
     }
     #ok-btn:active { transform: scale(0.96); }
 
-    /* ================= ÉCRAN 2 : ZOOM INFINI (7 COUCHES) ================= */
+    /* ================= ÉCRAN 2 : ZOOM INFINI (1.jpeg -> 7.jpeg) ================= */
     #zoom-stage {
       position: fixed;
       inset: 0;
@@ -299,65 +299,47 @@
       pointer-events: none;
     }
 
-    .layer svg {
+    .layer img {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
     }
 
-    /* Révélation du code sur la 7e couche */
-    .secret-code-badge {
-      width: 100%;
-      height: 100%;
-      background:
-        radial-gradient(circle at center, #2d241b 0%, #14100c 100%);
+    /* Superposition du code saisi sur 7.jpeg */
+    #code-overlay {
+      position: absolute;
+      inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 14px solid #6b4f35;
-      padding: 24px;
-      text-align: center;
+      pointer-events: none;
     }
 
-    .secret-envelope {
-      background: #f5ebd6;
-      color: #1f1a14;
-      border-radius: 14px;
-      padding: 28px 34px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      border: 2px solid #cbb795;
-      max-width: 88%;
-    }
-
-    .secret-label {
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      color: #7c6244;
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-
-    #revealed-digits {
+    .code-ribbon {
       display: flex;
       gap: 10px;
-      justify-content: center;
-      margin-bottom: 12px;
+      background: rgba(245, 235, 214, 0.92);
+      border: 2px solid #8a643b;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transform: translateY(-6px);
     }
 
-    .digit-box {
-      width: 52px;
-      height: 68px;
+    .code-digit {
+      min-width: 34px;
+      height: 46px;
+      padding: 0 6px;
       background: #231e19;
       color: #f8e5b8;
-      border-radius: 10px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
+      font-size: 28px;
       font-weight: 800;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,0.45);
+      font-family: Georgia, "Times New Roman", serif;
     }
 
     /* ================= HUD ================= */
@@ -422,7 +404,7 @@
   <!-- ÉTAPE 1 : FAUX VERROUILLAGE IPHONE -->
   <div id="lockscreen">
     <div class="status-bar">
-      <span id="status-time">19:51</span>
+      <span id="status-time">01:40</span>
       <div class="status-icons">
         <span>5G</span>
         <div class="battery"><div class="battery-level"></div></div>
@@ -434,7 +416,7 @@
         <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/>
       </svg>
       <div id="date-str">mardi 29 décembre</div>
-      <div id="clock">01:11</div>
+      <div id="clock">01:40</div>
     </div>
 
     <div class="lock-middle">
@@ -489,154 +471,18 @@
     </div>
   </div>
 
-  <!-- ÉTAPE 2 : SCÈNE ZOOM INFINI (7 NIVEAUX) -->
+  <!-- ÉTAPE 2 : SCÈNE ZOOM INFINI (1.jpeg -> 7.jpeg) -->
   <div id="zoom-stage">
-    <!-- Niveau 1 : CHAMBRE -->
-    <div class="layer" data-index="0">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#e6d8c3"/>
-        <rect y="540" width="800" height="260" fill="#b8936d"/>
-        <!-- Fenêtre -->
-        <rect x="60" y="130" width="190" height="260" rx="8" fill="#cfe2f3" stroke="#6f533a" stroke-width="14"/>
-        <line x1="155" y1="130" x2="155" y2="390" stroke="#6f533a" stroke-width="8"/>
-        <line x1="60" y1="260" x2="250" y2="260" stroke="#6f533a" stroke-width="8"/>
-        <!-- Lit -->
-        <rect x="490" y="470" width="290" height="190" rx="14" fill="#5e7ca1"/>
-        <rect x="520" y="440" width="130" height="50" rx="16" fill="#f5f0e6"/>
-        <!-- Bureau -->
-        <rect x="50" y="480" width="260" height="24" fill="#7d5536"/>
-        <rect x="70" y="504" width="22" height="150" fill="#5f3f27"/>
-        <rect x="268" y="504" width="22" height="150" fill="#5f3f27"/>
-        <!-- Cadre central ouvrant vers l'École -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#593e28"/>
-        <text x="400" y="92" text-anchor="middle" font-size="34" font-weight="700" fill="#4a3728">CHAMBRE</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 2 : ÉCOLE -->
-    <div class="layer" data-index="1">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#9bc1e6"/>
-        <rect y="520" width="800" height="280" fill="#d9cbb2"/>
-        <!-- Bâtiment en briques -->
-        <rect x="90" y="210" width="620" height="330" fill="#b85d43"/>
-        <polygon points="60,215 400,110 740,215" fill="#523f38"/>
-        <!-- Fenêtres de l'école -->
-        <g fill="#f2e7ce" stroke="#6a3324" stroke-width="6">
-          <rect x="130" y="260" width="90" height="100"/>
-          <rect x="580" y="260" width="90" height="100"/>
-          <rect x="130" y="395" width="90" height="100"/>
-          <rect x="580" y="395" width="90" height="100"/>
-        </g>
-        <!-- Arbres -->
-        <circle cx="80" cy="430" r="65" fill="#5a8f49"/>
-        <circle cx="720" cy="430" r="65" fill="#4e7d3f"/>
-        <!-- Zone centrale ouvrant vers l'Extérieur -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#3a2c24"/>
-        <text x="400" y="88" text-anchor="middle" font-size="34" font-weight="700" fill="#2c3e50">ÉCOLE</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 3 : EXTÉRIEUR (PARC) -->
-    <div class="layer" data-index="2">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#8fd0f2"/>
-        <circle cx="660" cy="130" r="55" fill="#ffe17d"/>
-        <rect y="440" width="800" height="360" fill="#639a4b"/>
-        <!-- Chemin -->
-        <polygon points="220,800 350,440 450,440 580,800" fill="#cbb99d"/>
-        <!-- Arbres d'automne et de printemps -->
-        <rect x="125" y="340" width="32" height="160" fill="#6e472b"/>
-        <circle cx="140" cy="300" r="88" fill="#d97b38"/>
-        <rect x="645" y="340" width="32" height="160" fill="#6e472b"/>
-        <circle cx="660" cy="300" r="88" fill="#e6b03e"/>
-        <!-- Cadre central ouvrant vers le Théâtre -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#2f4d26"/>
-        <text x="400" y="88" text-anchor="middle" font-size="34" font-weight="700" fill="#1e4620">EXTÉRIEUR</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 4 : THÉÂTRE -->
-    <div class="layer" data-index="3">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#2d161b"/>
-        <!-- Rideaux rouges -->
-        <path d="M0,0 Q190,140 160,800 L0,800 Z" fill="#8e1b29"/>
-        <path d="M800,0 Q610,140 640,800 L800,800 Z" fill="#8e1b29"/>
-        <path d="M0,0 Q400,150 800,0 Z" fill="#a82032"/>
-        <!-- Scène en bois -->
-        <rect x="90" y="520" width="620" height="280" fill="#6b4428"/>
-        <!-- Projecteurs -->
-        <polygon points="180,0 320,560 480,560" fill="rgba(255,235,170,0.08)"/>
-        <polygon points="620,0 320,560 480,560" fill="rgba(255,235,170,0.08)"/>
-        <!-- Cadre central ouvrant vers le Bureau -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#421218"/>
-        <text x="400" y="92" text-anchor="middle" font-size="34" font-weight="700" fill="#f5d79b">THÉÂTRE</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 5 : BUREAU -->
-    <div class="layer" data-index="4">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#d8e1e8"/>
-        <rect y="540" width="800" height="260" fill="#9aa9b5"/>
-        <!-- Baie vitrée -->
-        <rect x="70" y="120" width="660" height="320" rx="6" fill="#bdd6eb" stroke="#536573" stroke-width="12"/>
-        <line x1="290" y1="120" x2="290" y2="440" stroke="#536573" stroke-width="8"/>
-        <line x1="510" y1="120" x2="510" y2="440" stroke="#536573" stroke-width="8"/>
-        <!-- Bureau moderne -->
-        <rect x="110" y="520" width="580" height="34" fill="#5e4332"/>
-        <!-- Plante verte -->
-        <rect x="650" y="450" width="46" height="70" rx="6" fill="#c47d54"/>
-        <circle cx="673" cy="425" r="34" fill="#4c8c53"/>
-        <!-- Cadre central ouvrant vers la Bibliothèque -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#32414d"/>
-        <text x="400" y="88" text-anchor="middle" font-size="34" font-weight="700" fill="#2c3e50">BUREAU</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 6 : BIBLIOTHÈQUE -->
-    <div class="layer" data-index="5">
-      <svg viewBox="0 0 800 800">
-        <rect width="800" height="800" fill="#422a1b"/>
-        <!-- Étagères latérales -->
-        <g fill="#5c3b26">
-          <rect x="40" y="120" width="190" height="620"/>
-          <rect x="570" y="120" width="190" height="620"/>
-        </g>
-        <!-- Livres colorés -->
-        <g>
-          <rect x="60" y="160" width="24" height="80" fill="#a83c32"/>
-          <rect x="90" y="150" width="28" height="90" fill="#3c6e71"/>
-          <rect x="124" y="165" width="22" height="75" fill="#d4a373"/>
-          <rect x="152" y="152" width="26" height="88" fill="#588157"/>
-          <rect x="590" y="160" width="28" height="80" fill="#3c6e71"/>
-          <rect x="624" y="150" width="24" height="90" fill="#b56576"/>
-          <rect x="654" y="162" width="26" height="78" fill="#d4a373"/>
-          <rect x="686" y="154" width="24" height="86" fill="#a83c32"/>
-
-          <rect x="60" y="300" width="26" height="85" fill="#d4a373"/>
-          <rect x="92" y="310" width="28" height="75" fill="#8d5a97"/>
-          <rect x="126" y="295" width="24" height="90" fill="#a83c32"/>
-          <rect x="590" y="300" width="26" height="85" fill="#588157"/>
-          <rect x="622" y="308" width="28" height="77" fill="#d4a373"/>
-          <rect x="656" y="296" width="26" height="89" fill="#3c6e71"/>
-        </g>
-        <!-- Table en chêne -->
-        <rect x="150" y="560" width="500" height="240" fill="#704a30"/>
-        <!-- Cadre central ouvrant vers la 7e image (Code) -->
-        <rect x="292" y="292" width="216" height="216" rx="10" fill="#291910"/>
-        <text x="400" y="88" text-anchor="middle" font-size="34" font-weight="700" fill="#f3dfb6">BIBLIOTHÈQUE</text>
-      </svg>
-    </div>
-
-    <!-- Niveau 7 : RÉVÉLATION DU CODE -->
+    <div class="layer" data-index="0"><img src="1.jpeg" alt="Chambre" /></div>
+    <div class="layer" data-index="1"><img src="2.jpeg" alt="École" /></div>
+    <div class="layer" data-index="2"><img src="3.jpeg" alt="Extérieur" /></div>
+    <div class="layer" data-index="3"><img src="4.jpeg" alt="Théâtre" /></div>
+    <div class="layer" data-index="4"><img src="5.jpeg" alt="Bureau" /></div>
+    <div class="layer" data-index="5"><img src="6.jpeg" alt="Bibliothèque" /></div>
     <div class="layer" data-index="6">
-      <div class="secret-code-badge">
-        <div class="secret-envelope">
-          <div class="secret-label">Code révélé</div>
-          <div id="revealed-digits"></div>
-        </div>
+      <img src="7.jpeg" alt="Révélation" />
+      <div id="code-overlay">
+        <div class="code-ribbon" id="code-digits"></div>
       </div>
     </div>
   </div>
@@ -710,63 +556,60 @@
       renderStars();
     });
 
-    function renderRevealedCode(code) {
-      const container = document.getElementById('revealed-digits');
-      container.innerHTML = '';
-      const finalStr = (code || '0000').slice(0, 4);
-      for (const ch of finalStr) {
-        const div = document.createElement('div');
-        div.className = 'digit-box';
-        div.textContent = ch;
-        container.appendChild(div);
-      }
+    function renderCodeDigits(code) {
+      const wrap = document.getElementById('code-digits');
+      wrap.innerHTML = '';
+      const digits = (code || '1422').slice(0, 4).split('');
+      digits.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'code-digit';
+        el.textContent = d;
+        wrap.appendChild(el);
+      });
     }
 
     const hud = document.getElementById('hud');
     const bottomControls = document.getElementById('bottom-controls');
 
     document.getElementById('ok-btn').addEventListener('click', () => {
-      renderRevealedCode(enteredCode);
+      renderCodeDigits(enteredCode);
       keypadOverlay.classList.remove('open');
       lockscreen.classList.add('hidden');
       hud.classList.add('visible');
       bottomControls.classList.add('visible');
-      updateLayers();
     });
 
-    /* ================= MOTEUR DE ZOOM INFINI (7 COUCHES) ================= */
+    /* ================= MOTEUR DE ZOOM INFINI (DOUX & PROGRESSIF) ================= */
     const THEMES = ['Chambre', 'École', 'Extérieur', 'Théâtre', 'Bureau', 'Bibliothèque', 'Révélation'];
     const layers = Array.from(document.querySelectorAll('.layer'));
     const zoomStepEl = document.getElementById('zoom-step');
     const themeNameEl = document.getElementById('theme-name');
 
-    // Facteur d'échelle entre deux couches imbriquées (216 / 800 ≈ 0.27 -> ratio ~3.7x)
-    const LAYER_RATIO = 3.7;
-    const MAX_ZOOM = 6.0; // de 0 (image 1) à 6 (image 7)
+    const LAYER_RATIO = 3.2;
+    const MAX_ZOOM = 6.0;
 
     let targetZoom = 0;
     let currentZoom = 0;
 
     function updateLayers() {
-      currentZoom += (targetZoom - currentZoom) * 0.12;
+      currentZoom += (targetZoom - currentZoom) * 0.055;
 
       layers.forEach((layer, i) => {
         const diff = currentZoom - i;
         const scale = Math.pow(LAYER_RATIO, diff);
         layer.style.transform = `scale(${scale.toFixed(4)})`;
 
-        // Fondu doux en entrant/sortant de la couche active
-        if (diff > 1.05 || diff < -1.8) {
+        if (diff > 1.15 || diff < -1.9) {
           layer.style.opacity = '0';
         } else if (diff > 0.65) {
-          layer.style.opacity = Math.max(0, 1 - (diff - 0.65) / 0.4).toFixed(3);
+          layer.style.opacity = Math.max(0, 1 - (diff - 0.65) / 0.5).toFixed(3);
         } else {
           layer.style.opacity = '1';
         }
         layer.style.zIndex = i + 1;
       });
 
-      const activeIdx = Math.min(6, Math.max(0, Math.round(targetZoom)));
+      const activeIdx = Math.min(6, Math.max(0, Math.round(currentZoom)));
       zoomStepEl.textContent = activeIdx + 1;
       themeNameEl.textContent = THEMES[activeIdx];
     }
@@ -777,13 +620,11 @@
     }
     animate();
 
-    /* Zoom à la molette */
     window.addEventListener('wheel', (e) => {
       if (!lockscreen.classList.contains('hidden')) return;
-      targetZoom = Math.max(0, Math.min(MAX_ZOOM, targetZoom + (e.deltaY < 0 ? 0.35 : -0.35)));
+      targetZoom = Math.max(0, Math.min(MAX_ZOOM, targetZoom + (e.deltaY < 0 ? 0.22 : -0.22)));
     }, { passive: true });
 
-    /* Pinch-to-zoom tactile (2 doigts) */
     const stage = document.getElementById('zoom-stage');
     let startPinchDist = null;
     let startPinchZoom = 0;
@@ -793,26 +634,23 @@
     }
 
     stage.addEventListener('touchstart', (e) => {
-      if (!lockscreen.classList.contains('hidden')) return;
-      if (e.touches.length === 2) {
+      if (!lockscreen.classList.contains('hidden') && e.touches.length === 2) {
         startPinchDist = touchDist(e.touches[0], e.touches[1]);
         startPinchZoom = targetZoom;
       }
     }, { passive: false });
 
     stage.addEventListener('touchmove', (e) => {
-      if (!lockscreen.classList.contains('hidden')) return;
-      if (e.touches.length === 2 && startPinchDist) {
+      if (!lockscreen.classList.contains('hidden') && e.touches.length === 2 && startPinchDist) {
         e.preventDefault();
         const dist = touchDist(e.touches[0], e.touches[1]);
-        const delta = (dist - startPinchDist) / 90;
+        const delta = (dist - startPinchDist) / 145;
         targetZoom = Math.max(0, Math.min(MAX_ZOOM, startPinchZoom + delta));
       }
     }, { passive: false });
 
     stage.addEventListener('touchend', () => { startPinchDist = null; });
 
-    /* Boutons + / − / Recommencer */
     document.getElementById('zoom-in-btn').addEventListener('click', () => {
       targetZoom = Math.min(MAX_ZOOM, Math.floor(targetZoom) + 1);
     });
