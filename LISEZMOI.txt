@@ -1,0 +1,6 @@
+Ouvrir coffre.html (tout est inclus dedans). Code > 4 chiffres > OK > Zoom auto, molette, pincement ou glisser vers le haut.
+
+Pour créer de nouvelles images du même type dans un générateur d'images, commencer chaque demande par :
+"Illustration carrée, aquarelle et encre, tons chauds d'automne, vue de face, avec au centre un cadre vide de face montrant : [scène suivante]."
+1 chambre d'élève / 2 cour d'école / 3 parc avec chevalet / 4 théâtre / 5 bureau / 6 bibliothèque avec coffre ouvert / 7 coffre ouvert avec parchemin à 4 cases vides.
+Après remplacement, les positions des cadres (P) dans le code doivent être réajustées.
