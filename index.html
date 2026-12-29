@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zoom Infini</title>
+  <title>Infinite Zoom — Coffre</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,7 +13,7 @@
       user-select: none;
     }
 
-    body, html {
+    html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
@@ -23,7 +23,7 @@
       touch-action: none;
     }
 
-    /* ================= ÉCRAN 1 : FAUX VERROUILLAGE IPHONE ================= */
+    /* ================= FAUX VERROUILLAGE IPHONE ================= */
     #lockscreen {
       position: fixed;
       inset: 0;
@@ -36,14 +36,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 24px 20px;
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      padding: 14px 24px 22px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
     #lockscreen.hidden {
       opacity: 0;
       pointer-events: none;
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
 
     .status-bar {
@@ -85,7 +85,7 @@
       border-radius: 0 1px 1px 0;
     }
     .battery-level {
-      width: 82%;
+      width: 85%;
       height: 100%;
       background: #fff;
       border-radius: 1.5px;
@@ -126,7 +126,6 @@
       align-items: flex-end;
       justify-content: center;
       padding-bottom: 28px;
-      width: 100%;
     }
 
     #open-keypad-btn {
@@ -140,10 +139,6 @@
       padding: 10px 28px;
       border-radius: 999px;
       cursor: pointer;
-    }
-    #open-keypad-btn:active {
-      transform: scale(0.95);
-      background: rgba(255, 255, 255, 0.28);
     }
 
     .lock-bottom {
@@ -176,12 +171,12 @@
       background: rgba(255, 255, 255, 0.85);
     }
 
-    /* ================= OVERLAY PAVÉ NUMÉRIQUE (4 ÉTOILES) ================= */
+    /* ================= PAVÉ NUMÉRIQUE (4 ÉTOILES) ================= */
     #keypad-overlay {
       position: fixed;
       inset: 0;
       z-index: 110;
-      background: rgba(10, 12, 20, 0.78);
+      background: rgba(10, 12, 20, 0.8);
       backdrop-filter: blur(36px);
       -webkit-backdrop-filter: blur(36px);
       display: flex;
@@ -193,6 +188,7 @@
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
+
     #keypad-overlay.open {
       opacity: 1;
       pointer-events: auto;
@@ -242,7 +238,6 @@
     .key-num { font-size: 32px; line-height: 1; }
     .key-sub { font-size: 9px; letter-spacing: 2px; font-weight: 600; opacity: 0.78; margin-top: 2px; }
     .key-empty { background: transparent; border: none; cursor: default; }
-    .key-empty:active { background: transparent; transform: none; }
 
     .keypad-actions {
       width: 100%;
@@ -273,138 +268,86 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(46, 204, 113, 0.35);
     }
-    #ok-btn:active { transform: scale(0.96); }
 
-    /* ================= ÉCRAN 2 : ZOOM INFINI (1.jpeg -> 7.jpeg) ================= */
-    #zoom-stage {
+    /* ================= SCÈNE CONTINUE SANS COUPURE ================= */
+    #canvas-wrap {
       position: fixed;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       background: #090b10;
       overflow: hidden;
-      touch-action: none;
+      cursor: grab;
     }
+    #canvas-wrap:active { cursor: grabbing; }
 
-    .layer {
-      position: absolute;
-      width: min(96vw, 96vh);
-      height: min(96vw, 96vh);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
-      transform-origin: center center;
-      will-change: transform, opacity;
-      pointer-events: none;
-    }
-
-    .layer img {
+    #zoom-canvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
-    }
-
-    /* Superposition du code saisi sur 7.jpeg */
-    #code-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .code-ribbon {
-      display: flex;
-      gap: 10px;
-      background: rgba(245, 235, 214, 0.92);
-      border: 2px solid #8a643b;
-      border-radius: 12px;
-      padding: 10px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      transform: translateY(-6px);
-    }
-
-    .code-digit {
-      min-width: 34px;
-      height: 46px;
-      padding: 0 6px;
-      background: #231e19;
-      color: #f8e5b8;
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 800;
-      font-family: Georgia, "Times New Roman", serif;
     }
 
     /* ================= HUD ================= */
     #hud {
       position: fixed;
-      top: 18px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 40;
       display: flex;
       gap: 8px;
-      align-items: center;
-      opacity: 0;
-      transition: opacity 0.5s ease;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
     #hud.visible { opacity: 1; }
 
     .hud-pill {
-      background: rgba(0, 0, 0, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 11, 16, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       backdrop-filter: blur(10px);
+      white-space: nowrap;
     }
 
-    #bottom-controls {
+    #controls {
       position: fixed;
-      bottom: 22px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 50;
+      z-index: 40;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.4s ease;
     }
-    #bottom-controls.visible {
+    #controls.visible {
       opacity: 1;
       pointer-events: auto;
     }
 
     .ctrl-btn {
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 20, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 20, 30, 0.78);
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       backdrop-filter: blur(10px);
     }
-    .ctrl-btn:active { background: rgba(255, 255, 255, 0.25); }
+    .ctrl-btn:active { background: rgba(255, 255, 255, 0.24); }
   </style>
 </head>
 <body>
 
-  <!-- ÉTAPE 1 : FAUX VERROUILLAGE IPHONE -->
+  <!-- ÉCRAN DE VERROUILLAGE -->
   <div id="lockscreen">
     <div class="status-bar">
-      <span id="status-time">01:40</span>
+      <span id="status-time">01:50</span>
       <div class="status-icons">
         <span>5G</span>
         <div class="battery"><div class="battery-level"></div></div>
@@ -416,7 +359,7 @@
         <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z"/>
       </svg>
       <div id="date-str">mardi 29 décembre</div>
-      <div id="clock">01:40</div>
+      <div id="clock">01:50</div>
     </div>
 
     <div class="lock-middle">
@@ -441,7 +384,7 @@
     <div class="home-indicator"></div>
   </div>
 
-  <!-- PAVÉ NUMÉRIQUE (4 ÉTOILES) -->
+  <!-- PAVÉ NUMÉRIQUE -->
   <div id="keypad-overlay">
     <div class="stars-container" id="stars-display">
       <span class="star">☆</span>
@@ -471,41 +414,28 @@
     </div>
   </div>
 
-  <!-- ÉTAPE 2 : SCÈNE ZOOM INFINI (1.jpeg -> 7.jpeg) -->
-  <div id="zoom-stage">
-    <div class="layer" data-index="0"><img src="1.jpeg" alt="Chambre" /></div>
-    <div class="layer" data-index="1"><img src="2.jpeg" alt="École" /></div>
-    <div class="layer" data-index="2"><img src="3.jpeg" alt="Extérieur" /></div>
-    <div class="layer" data-index="3"><img src="4.jpeg" alt="Théâtre" /></div>
-    <div class="layer" data-index="4"><img src="5.jpeg" alt="Bureau" /></div>
-    <div class="layer" data-index="5"><img src="6.jpeg" alt="Bibliothèque" /></div>
-    <div class="layer" data-index="6">
-      <img src="7.jpeg" alt="Révélation" />
-      <div id="code-overlay">
-        <div class="code-ribbon" id="code-digits"></div>
-      </div>
-    </div>
+  <!-- CANVAS CONTINU -->
+  <div id="canvas-wrap">
+    <canvas id="zoom-canvas"></canvas>
   </div>
 
-  <!-- HUD & CONTRÔLES -->
+  <!-- HUD -->
   <div id="hud">
-    <div class="hud-pill" id="theme-name">Chambre</div>
-    <div class="hud-pill"><span id="zoom-step">1</span> / 7</div>
+    <div class="hud-pill" id="scene-label">Chambre</div>
+    <div class="hud-pill">Zoom <span id="zoom-readout">1.0×</span></div>
   </div>
 
-  <div id="bottom-controls">
-    <button class="ctrl-btn" id="zoom-out-btn">− Zoom</button>
-    <button class="ctrl-btn" id="zoom-in-btn">+ Zoom</button>
-    <button class="ctrl-btn" id="reset-btn">Recommencer</button>
+  <div id="controls">
+    <button class="ctrl-btn" id="center-btn">Recentrer</button>
+    <button class="ctrl-btn" id="chest-btn">Aller au coffre</button>
+    <button class="ctrl-btn" id="lock-btn">Verrouiller</button>
   </div>
 
   <script>
-    /* ================= HEURE RÉELLE IPHONE ================= */
+    /* ================= HORLOGE ================= */
     function updateClock() {
       const now = new Date();
-      const h = String(now.getHours()).padStart(2, '0');
-      const m = String(now.getMinutes()).padStart(2, '0');
-      const t = `${h}:${m}`;
+      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       document.getElementById('clock').textContent = t;
       document.getElementById('status-time').textContent = t;
       document.getElementById('date-str').textContent = now.toLocaleDateString('fr-FR', {
@@ -515,159 +445,277 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    /* ================= PAVÉ NUMÉRIQUE (4 ÉTOILES) ================= */
-    const MAX_LENGTH = 4;
-    let enteredCode = '';
-    const starEls = document.querySelectorAll('#stars-display .star');
+    /* ================= CODE 4 ÉTOILES ================= */
+    const MAX_CODE = 4;
+    let codeValue = '';
+    const stars = Array.from(document.querySelectorAll('#stars-display .star'));
     const lockscreen = document.getElementById('lockscreen');
     const keypadOverlay = document.getElementById('keypad-overlay');
 
-    function renderStars() {
-      starEls.forEach((star, idx) => {
-        if (idx < enteredCode.length) {
-          star.textContent = '★';
-          star.classList.add('filled');
-        } else {
-          star.textContent = '☆';
-          star.classList.remove('filled');
-        }
+    function syncStars() {
+      stars.forEach((s, i) => {
+        const filled = i < codeValue.length;
+        s.textContent = filled ? '★' : '☆';
+        s.classList.toggle('filled', filled);
       });
     }
 
-    document.getElementById('open-keypad-btn').addEventListener('click', () => {
-      keypadOverlay.classList.add('open');
-    });
-
-    document.getElementById('cancel-btn').addEventListener('click', () => {
-      keypadOverlay.classList.remove('open');
-    });
+    document.getElementById('open-keypad-btn').addEventListener('click', () => keypadOverlay.classList.add('open'));
+    document.getElementById('cancel-btn').addEventListener('click', () => keypadOverlay.classList.remove('open'));
 
     document.querySelectorAll('.key[data-num]').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (enteredCode.length < MAX_LENGTH) {
-          enteredCode += btn.dataset.num;
-          renderStars();
+        if (codeValue.length < MAX_CODE) {
+          codeValue += btn.dataset.num;
+          syncStars();
         }
       });
     });
 
     document.getElementById('backspace-btn').addEventListener('click', () => {
-      enteredCode = enteredCode.slice(0, -1);
-      renderStars();
+      codeValue = codeValue.slice(0, -1);
+      syncStars();
     });
 
-    function renderCodeDigits(code) {
-      const wrap = document.getElementById('code-digits');
-      wrap.innerHTML = '';
-      const digits = (code || '1422').slice(0, 4).split('');
-      digits.forEach(d => {
-        const el = document.createElement('div');
-        el.className = 'code-digit';
-        el.textContent = d;
-        wrap.appendChild(el);
-      });
-    }
+    /* ================= SCÈNES CONTINUES (1.jpeg -> 7.jpeg) ================= */
+    const SCENES = [
+      { src: '1.jpeg', name: 'Chambre',       portalX: 0.50, portalY: 0.45, portalScale: 0.30 },
+      { src: '2.jpeg', name: 'École',         portalX: 0.50, portalY: 0.53, portalScale: 0.30 },
+      { src: '3.jpeg', name: 'Extérieur',     portalX: 0.50, portalY: 0.50, portalScale: 0.34 },
+      { src: '4.jpeg', name: 'Théâtre',       portalX: 0.50, portalY: 0.52, portalScale: 0.34 },
+      { src: '5.jpeg', name: 'Bureau',        portalX: 0.63, portalY: 0.34, portalScale: 0.28 },
+      { src: '6.jpeg', name: 'Bibliothèque',  portalX: 0.55, portalY: 0.72, portalScale: 0.26 },
+      { src: '7.jpeg', name: 'Coffre secret', portalX: 0.50, portalY: 0.54, portalScale: 1.00 }
+    ];
 
+    const images = SCENES.map((scene, idx) => {
+      const img = new Image();
+      img.src = scene.src;
+      img.ready = false;
+      img.onload = () => { img.ready = true; };
+      img.onerror = () => { img.ready = false; };
+      return img;
+    });
+
+    const canvas = document.getElementById('zoom-canvas');
+    const ctx = canvas.getContext('2d');
     const hud = document.getElementById('hud');
-    const bottomControls = document.getElementById('bottom-controls');
+    const controls = document.getElementById('controls');
+    const sceneLabel = document.getElementById('scene-label');
+    const zoomReadout = document.getElementById('zoom-readout');
 
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // État continu : depth ∈ [0, 6], panX/panY en pixels écran
+    let targetDepth = 0;
+    let currentDepth = 0;
+    let targetPanX = 0;
+    let targetPanY = 0;
+    let currentPanX = 0;
+    let currentPanY = 0;
+
+    // Validation du code -> ouverture du canvas
     document.getElementById('ok-btn').addEventListener('click', () => {
-      renderCodeDigits(enteredCode);
       keypadOverlay.classList.remove('open');
       lockscreen.classList.add('hidden');
       hud.classList.add('visible');
-      bottomControls.classList.add('visible');
+      controls.classList.add('visible');
     });
 
-    /* ================= MOTEUR DE ZOOM INFINI (DOUX & PROGRESSIF) ================= */
-    const THEMES = ['Chambre', 'École', 'Extérieur', 'Théâtre', 'Bureau', 'Bibliothèque', 'Révélation'];
-    const layers = Array.from(document.querySelectorAll('.layer'));
-    const zoomStepEl = document.getElementById('zoom-step');
-    const themeNameEl = document.getElementById('theme-name');
+    // Contrôles rapides
+    document.getElementById('center-btn').addEventListener('click', () => {
+      targetPanX = 0;
+      targetPanY = 0;
+    });
 
-    const LAYER_RATIO = 3.2;
-    const MAX_ZOOM = 6.0;
+    document.getElementById('chest-btn').addEventListener('click', () => {
+      targetDepth = 6;
+      targetPanX = 0;
+      targetPanY = 0;
+    });
 
-    let targetZoom = 0;
-    let currentZoom = 0;
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      targetDepth = 0;
+      currentDepth = 0;
+      targetPanX = 0;
+      targetPanY = 0;
+      currentPanX = 0;
+      currentPanY = 0;
+      codeValue = '';
+      syncStars();
+      lockscreen.classList.remove('hidden');
+      hud.classList.remove('visible');
+      controls.classList.remove('visible');
+    });
 
-    function updateLayers() {
-      currentZoom += (targetZoom - currentZoom) * 0.055;
+    // Glisser (pan libre sur le côté / dans tous les sens)
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let pinchStartDist = null;
+    let pinchStartDepth = 0;
 
-      layers.forEach((layer, i) => {
-        const diff = currentZoom - i;
-        const scale = Math.pow(LAYER_RATIO, diff);
-        layer.style.transform = `scale(${scale.toFixed(4)})`;
-
-        if (diff > 1.15 || diff < -1.9) {
-          layer.style.opacity = '0';
-        } else if (diff > 0.65) {
-          layer.style.opacity = Math.max(0, 1 - (diff - 0.65) / 0.5).toFixed(3);
-        } else {
-          layer.style.opacity = '1';
-        }
-        layer.style.zIndex = i + 1;
-      });
-
-      const activeIdx = Math.min(6, Math.max(0, Math.round(currentZoom)));
-      zoomStepEl.textContent = activeIdx + 1;
-      themeNameEl.textContent = THEMES[activeIdx];
-    }
-
-    function animate() {
-      updateLayers();
-      requestAnimationFrame(animate);
-    }
-    animate();
-
-    window.addEventListener('wheel', (e) => {
-      if (!lockscreen.classList.contains('hidden')) return;
-      targetZoom = Math.max(0, Math.min(MAX_ZOOM, targetZoom + (e.deltaY < 0 ? 0.22 : -0.22)));
-    }, { passive: true });
-
-    const stage = document.getElementById('zoom-stage');
-    let startPinchDist = null;
-    let startPinchZoom = 0;
-
-    function touchDist(t1, t2) {
+    function getDist(t1, t2) {
       return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
     }
 
-    stage.addEventListener('touchstart', (e) => {
-      if (!lockscreen.classList.contains('hidden') && e.touches.length === 2) {
-        startPinchDist = touchDist(e.touches[0], e.touches[1]);
-        startPinchZoom = targetZoom;
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!lockscreen.classList.contains('hidden')) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      targetPanX += dx;
+      targetPanY += dy;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!lockscreen.classList.contains('hidden')) return;
+      if (e.touches.length === 2) {
+        dragging = false;
+        pinchStartDist = getDist(e.touches[0], e.touches[1]);
+        pinchStartDepth = targetDepth;
       }
     }, { passive: false });
 
-    stage.addEventListener('touchmove', (e) => {
-      if (!lockscreen.classList.contains('hidden') && e.touches.length === 2 && startPinchDist) {
+    canvas.addEventListener('touchmove', (e) => {
+      if (!lockscreen.classList.contains('hidden')) return;
+      if (e.touches.length === 2 && pinchStartDist) {
         e.preventDefault();
-        const dist = touchDist(e.touches[0], e.touches[1]);
-        const delta = (dist - startPinchDist) / 145;
-        targetZoom = Math.max(0, Math.min(MAX_ZOOM, startPinchZoom + delta));
+        const dist = getDist(e.touches[0], e.touches[1]);
+        const delta = (dist - pinchStartDist) / 150;
+        targetDepth = Math.max(0, Math.min(6, pinchStartDepth + delta));
       }
     }, { passive: false });
 
-    stage.addEventListener('touchend', () => { startPinchDist = null; });
+    canvas.addEventListener('touchend', () => { pinchStartDist = null; });
 
-    document.getElementById('zoom-in-btn').addEventListener('click', () => {
-      targetZoom = Math.min(MAX_ZOOM, Math.floor(targetZoom) + 1);
-    });
+    // Zoom continu à la molette
+    window.addEventListener('wheel', (e) => {
+      if (!lockscreen.classList.contains('hidden')) return;
+      const step = e.deltaY < 0 ? 0.14 : -0.14;
+      targetDepth = Math.max(0, Math.min(6, targetDepth + step));
+    }, { passive: true });
 
-    document.getElementById('zoom-out-btn').addEventListener('click', () => {
-      targetZoom = Math.max(0, Math.ceil(targetZoom) - 1);
-    });
+    // Dessin de la carte du coffre avec le code saisi
+    function drawChestCode(cx, cy, size, alpha) {
+      if (alpha <= 0.01) return;
+      const digits = (codeValue || '1422').slice(0, 4).split('');
+      const boxW = size * 0.13;
+      const boxH = size * 0.17;
+      const gap = size * 0.025;
+      const totalW = digits.length * boxW + (digits.length - 1) * gap;
+      const startX = cx - totalW / 2;
+      const startY = cy - boxH / 2 + size * 0.03;
 
-    document.getElementById('reset-btn').addEventListener('click', () => {
-      targetZoom = 0;
-      currentZoom = 0;
-      enteredCode = '';
-      renderStars();
-      lockscreen.classList.remove('hidden');
-      hud.classList.remove('visible');
-      bottomControls.classList.remove('visible');
-    });
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Parchemin lumineux
+      ctx.fillStyle = 'rgba(246, 236, 214, 0.94)';
+      ctx.strokeStyle = '#7b5832';
+      ctx.lineWidth = Math.max(2, size * 0.008);
+      ctx.beginPath();
+      ctx.roundRect(startX - size * 0.05, startY - size * 0.04, totalW + size * 0.1, boxH + size * 0.08, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cases des chiffres
+      digits.forEach((d, i) => {
+        const x = startX + i * (boxW + gap);
+        ctx.fillStyle = '#231c16';
+        ctx.beginPath();
+        ctx.roundRect(x, startY, boxW, boxH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8e5b8';
+        ctx.font = `700 ${Math.round(boxH * 0.68)}px Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(d, x + boxW / 2, startY + boxH / 2 + 1);
+      });
+
+      ctx.restore();
+    }
+
+    // Rendu continu sans coupure (cross-fade + échelle cumulative)
+    function render() {
+      currentDepth += (targetDepth - currentDepth) * 0.075;
+      currentPanX += (targetPanX - currentPanX) * 0.12;
+      currentPanY += (targetPanY - currentPanY) * 0.12;
+
+      ctx.fillStyle = '#090b10';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const baseSize = Math.min(viewW, viewH) * 0.96;
+      const cx = viewW / 2 + currentPanX;
+      const cy = viewH / 2 + currentPanY;
+
+      // Dessine les couches visibles autour de currentDepth
+      for (let i = 0; i < SCENES.length; i++) {
+        const diff = currentDepth - i;
+        if (diff < -1.35 || diff > 1.35) continue;
+
+        const scale = Math.pow(3.2, diff);
+        const drawSize = baseSize * scale;
+
+        // Fondu croisé continu entre deux images adjacentes
+        let alpha = 1;
+        if (diff > 0.35) {
+          alpha = Math.max(0, 1 - (diff - 0.35) / 0.85);
+        } else if (diff < -0.35) {
+          alpha = Math.max(0, 1 - (-diff - 0.35) / 0.95);
+        }
+
+        const img = images[i];
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (img.ready) {
+          ctx.drawImage(img, cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize);
+        } else {
+          ctx.fillStyle = '#181c26';
+          ctx.fillRect(cx - drawSize / 2, cy - drawSize / 2, drawSize, drawSize);
+        }
+
+        ctx.restore();
+
+        // Sur la 7e image (coffre), affiche le code saisi au centre
+        if (i === SCENES.length - 1) {
+          drawChestCode(cx, cy, drawSize, alpha);
+        }
+      }
+
+      const activeIdx = Math.min(SCENES.length - 1, Math.max(0, Math.round(currentDepth)));
+      sceneLabel.textContent = SCENES[activeIdx].name;
+      zoomReadout.textContent = `${Math.pow(3.2, currentDepth).toFixed(1)}×`;
+
+      requestAnimationFrame(render);
+    }
+
+    render();
   </script>
 </body>
 </html>
